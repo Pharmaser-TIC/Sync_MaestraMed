@@ -127,7 +127,7 @@ func Load(lookup func(string) (string, bool)) (Config, error) {
 // defaultAPIFields are the columns the HTTP API returns unless NT_API_FIELDS says otherwise.
 const defaultAPIFields = "id,cum_facturar,contrato,contrato Evento,tipo_producto,descripcion,cod_gen_siesa,cod_mutual,activo," +
 	"ffm_rips,umm_rips,upr_rips,descripcion_siesa,atc,registro_sanitario,estado_registro,clasificacion_entrega,plu,subplan,precio_maximo," +
-	"precio_final,precio_contrato,estado,clasificacion,cod_auf"
+	"precio_final,precio_contrato,estado,clasificacion,cod_auf,cantidad_tope,laboratorio,laboratorio_codigo"
 
 // defaultPriceFields are hidden from the projects that may not see prices. Every price column in
 // defaultAPIFields must be here: the HTTP API refuses to start otherwise (see httpapi.New).
