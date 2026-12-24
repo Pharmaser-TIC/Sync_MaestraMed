@@ -115,13 +115,14 @@ func TestAPIFieldsDefaultToTheAgreedColumnsAndCanBeOverridden(t *testing.T) {
 	for _, f := range []string{"id", "cum_facturar", "contrato", "contrato Evento", "tipo_producto", "descripcion", "cod_gen_siesa",
 		"cod_mutual", "activo", "ffm_rips", "umm_rips", "upr_rips", "descripcion_siesa", "atc", "registro_sanitario",
 		"estado_registro", "clasificacion_entrega", "plu", "subplan", "precio_maximo",
-		"precio_final", "precio_contrato", "estado", "clasificacion", "cod_auf", "cantidad_tope", "laboratorio", "laboratorio_codigo"} {
+		"precio_final", "precio_contrato", "estado", "clasificacion", "cod_auf", "cantidad_tope", "laboratorio", "laboratorio_codigo",
+		"cum_auxiliar", "forma_farmaceutica", "concentracion_agrupada", "nombre_comercial", "unidad_orden", "tipo_inventario"} {
 		if !slices.Contains(c.HTTP.Fields, f) {
 			t.Errorf("default NT_API_FIELDS lacks %q: %v", f, c.HTTP.Fields)
 		}
 	}
-	if len(c.HTTP.Fields) != 28 {
-		t.Errorf("default NT_API_FIELDS has %d columns, want 28: %v", len(c.HTTP.Fields), c.HTTP.Fields)
+	if len(c.HTTP.Fields) != 34 {
+		t.Errorf("default NT_API_FIELDS has %d columns, want 34: %v", len(c.HTTP.Fields), c.HTTP.Fields)
 	}
 
 	base["NT_API_FIELDS"] = " id, contrato Evento ,,plu"

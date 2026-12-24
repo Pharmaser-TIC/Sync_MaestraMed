@@ -41,7 +41,7 @@ Docker: `docker build -t nt-sync .` and run it with the same variables and a vol
 | `REDIS_KEEP_VERSIONS` | `2` | Versions kept in Redis (current + previous ones) |
 | `POLL_INTERVAL` | `30s` | Time between `nt_version` checks (30-60 s recommended) |
 | `SQLITE_PATH` | `data/nt.db` | Local copy |
-| `NT_HTTP_ADDR`, `NT_CONSUMERS_FILE`, `NT_PRICE_FIELDS`, `NT_API_FIELDS` | `127.0.0.1:8080`, `consumers.json`, `precio_venta,precio_maximo,precio_final,precio_contrato`, 28 columns | Only for `nt-sync -serve` (see "HTTP API") |
+| `NT_HTTP_ADDR`, `NT_CONSUMERS_FILE`, `NT_PRICE_FIELDS`, `NT_API_FIELDS` | `127.0.0.1:8080`, `consumers.json`, `precio_venta,precio_maximo,precio_final,precio_contrato`, 34 columns | Only for `nt-sync -serve` (see "HTTP API") |
 | `NT_CHANGES_MAXLEN` | `100000` | Entries kept in the `nt:cambios` change stream (see "Change stream"); `0` turns it off |
 | `NT_INDEX_FIELDS` | `cum_facturar,cod_auf,cod_mutual,estado,contrato` | Fields that get a lookup set |
 | `NT_SEARCH_FIELDS` | empty (search off) | Fields indexed for full-text search, e.g. `descripcion,descripcion_siesa`; needs Redis 8 or Redis Stack (see "Full-text search") |
@@ -186,7 +186,7 @@ SQLite and never writes to Redis. It reads the same `.env`.
 | `NT_HTTP_ADDR` | `127.0.0.1:8080` | Listen address. Loopback by default: publish it through a reverse proxy with TLS |
 | `NT_CONSUMERS_FILE` | `consumers.json` | Projects allowed to call the API (see below). The server refuses to start without it |
 | `NT_PRICE_FIELDS` | `precio_venta,precio_maximo,precio_final,precio_contrato` | Row fields hidden from the projects that may not see prices |
-| `NT_API_FIELDS` | the 28 columns below | Columns the API returns, comma separated, matched exactly (case and spaces count). `*` returns every column |
+| `NT_API_FIELDS` | the 34 columns below | Columns the API returns, comma separated, matched exactly (case and spaces count). `*` returns every column |
 
 ### Which columns it returns
 
@@ -196,12 +196,16 @@ Redis keeps the whole row, but the API returns only the columns in `NT_API_FIELD
 `id, cum_facturar, contrato, contrato Evento, tipo_producto, descripcion, cod_gen_siesa, cod_mutual, activo,
 ffm_rips, umm_rips, upr_rips, descripcion_siesa, atc, registro_sanitario, estado_registro,
 clasificacion_entrega, plu, subplan, precio_maximo, precio_final, precio_contrato, estado, clasificacion, cod_auf,
-cantidad_tope, laboratorio, laboratorio_codigo`
+cantidad_tope, laboratorio, laboratorio_codigo,
+cum_auxiliar, forma_farmaceutica, concentracion_agrupada, nombre_comercial, unidad_orden, tipo_inventario`
 
 `cantidad_tope`, `laboratorio` and `laboratorio_codigo` keep the exact names, values and types published by
 Maestra. They are also returned to projects without price access. If your environment explicitly sets
 `NT_API_FIELDS`, add these three columns to that list before restarting the upgraded `nt-sync-api`.
 Existing rows without these columns are unchanged; they appear once a snapshot containing them is published.
+
+`cum_auxiliar`, `forma_farmaceutica`, `concentracion_agrupada`, `nombre_comercial`, `unidad_orden` and
+`tipo_inventario` follow the same rules: add them to an explicit `NT_API_FIELDS` too.
 
 - It is an allow list on the top-level columns: a column that is not listed is never returned, whatever its
   name, and one that is listed but absent from a row is simply not there. Adding a column is a change of
